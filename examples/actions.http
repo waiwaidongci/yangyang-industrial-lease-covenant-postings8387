@@ -1,0 +1,187 @@
+@base = http://127.0.0.1:19904
+
+GET {{base}}/health
+
+###
+
+GET {{base}}/v1/actions
+
+###
+
+# 1. Expected HTTP 200
+POST {{base}}/v1/actions/stage-covenant-postings
+Content-Type: application/json
+
+{
+  "edition": "intake-one",
+  "source": "Tern Mills tenancy notices",
+  "entries": [
+    {
+      "id": "yard-ten-base",
+      "revision": 1,
+      "scope": "tern-mills",
+      "lease": "Joinery Shed 10",
+      "use": "assembly",
+      "status": "allow",
+      "amendment": 1,
+      "predecessor": 0,
+      "effective": "2026-01-10",
+      "bulletin": "Tern Mills notice A41"
+    },
+    {
+      "id": "yard-ten-third",
+      "revision": 1,
+      "scope": "tern-mills",
+      "lease": "Joinery Shed 10",
+      "use": "assembly",
+      "status": "deny",
+      "amendment": 3,
+      "predecessor": 2,
+      "effective": "2026-10-10",
+      "bulletin": "Tern Mills notice C39"
+    },
+    {
+      "id": "invalid-back-link",
+      "revision": 1,
+      "scope": "tern-mills",
+      "lease": "Joinery Shed 10",
+      "use": "assembly",
+      "status": "allow",
+      "amendment": 1,
+      "predecessor": 1,
+      "effective": "2026-01-10",
+      "bulletin": "Tern Mills notice A41"
+    }
+  ]
+}
+
+###
+
+# 2. Expected HTTP 200
+POST {{base}}/v1/actions/source-rejections
+Content-Type: application/json
+
+{
+  "edition": "intake-one"
+}
+
+###
+
+# 3. Expected HTTP 200
+POST {{base}}/v1/actions/publish-lease-index
+Content-Type: application/json
+
+{
+  "edition": "intake-one",
+  "expected_generation": 0
+}
+
+###
+
+# 4. Expected HTTP 200
+POST {{base}}/v1/actions/search-lease-covenants
+Content-Type: application/json
+
+{
+  "scope": "tern-mills",
+  "lease": "joinery shed 10",
+  "use": "assembly",
+  "day": "2026-11-20"
+}
+
+###
+
+# 5. Expected HTTP 200
+POST {{base}}/v1/actions/check-amendment-watermarks
+Content-Type: application/json
+
+{
+  "scope": "tern-mills"
+}
+
+###
+
+# 6. Expected HTTP 200
+POST {{base}}/v1/actions/record-covenant-inquiry
+Content-Type: application/json
+
+{
+  "trace": "desk-reference",
+  "query": {
+    "scope": "tern-mills",
+    "lease": "joinery shed 10",
+    "use": "assembly",
+    "day": "2026-11-20"
+  }
+}
+
+###
+
+# 7. Expected HTTP 200
+POST {{base}}/v1/actions/open-repair-case
+Content-Type: application/json
+
+{
+  "case": "source-correction",
+  "owner": "records-editor",
+  "report": 1,
+  "note": "Review the reported evidence window against the source document"
+}
+
+###
+
+# 8. Expected HTTP 409
+POST {{base}}/v1/actions/resolve-repair-case
+Content-Type: application/json
+
+{
+  "case": "source-correction",
+  "report": 1,
+  "resolution": "Awaiting update"
+}
+
+###
+
+# 9. Expected HTTP 200
+POST {{base}}/v1/actions/stage-covenant-postings
+Content-Type: application/json
+
+{
+  "edition": "intake-two",
+  "source": "Tern Mills tenancy notices correction",
+  "entries": [
+    {
+      "id": "yard-ten-second",
+      "revision": 1,
+      "scope": "tern-mills",
+      "lease": "Joinery Shed 10",
+      "use": "assembly",
+      "status": "require-permit",
+      "amendment": 2,
+      "predecessor": 1,
+      "effective": "2026-08-02",
+      "bulletin": "Tern Mills notice B12"
+    }
+  ]
+}
+
+###
+
+# 10. Expected HTTP 200
+POST {{base}}/v1/actions/publish-lease-index
+Content-Type: application/json
+
+{
+  "edition": "intake-two",
+  "expected_generation": 1
+}
+
+###
+
+# 11. Expected HTTP 200
+POST {{base}}/v1/actions/check-amendment-watermarks
+Content-Type: application/json
+
+{
+  "scope": "tern-mills"
+}

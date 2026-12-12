@@ -1,0 +1,42 @@
+{
+  "edition": "intake-one",
+  "source": "Tern Mills tenancy notices",
+  "entries": [
+    {
+      "id": "yard-ten-base",
+      "revision": 1,
+      "scope": "tern-mills",
+      "lease": "Joinery Shed 10",
+      "use": "assembly",
+      "status": "allow",
+      "amendment": 1,
+      "predecessor": 0,
+      "effective": "2026-01-10",
+      "bulletin": "Tern Mills notice A41"
+    },
+    {
+      "id": "yard-ten-third",
+      "revision": 1,
+      "scope": "tern-mills",
+      "lease": "Joinery Shed 10",
+      "use": "assembly",
+      "status": "deny",
+      "amendment": 3,
+      "predecessor": 2,
+      "effective": "2026-10-10",
+      "bulletin": "Tern Mills notice C39"
+    },
+    {
+      "id": "invalid-back-link",
+      "revision": 1,
+      "scope": "tern-mills",
+      "lease": "Joinery Shed 10",
+      "use": "assembly",
+      "status": "allow",
+      "amendment": 1,
+      "predecessor": 1,
+      "effective": "2026-01-10",
+      "bulletin": "Tern Mills notice A41"
+    }
+  ]
+}
