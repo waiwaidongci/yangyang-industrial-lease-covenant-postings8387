@@ -48,6 +48,7 @@ service/             业务服务包
     semantics.py       Search effective industrial tenancy postings and reconcile source amendments.
     verify.py          Compute coverage checks from the durable read model and compare successive reports.
     workflow.py        Expose publication, integrity checking, and contextual reading-room actions.
+    countersign.py     Old-edition resumption countersigns, desk authorization planning, and the restore gate.
 tests/               领域规则、持久化、HTTP 与 CLI 的回归测试
 fixtures/            演示步骤及可复用业务示例输入
 docs/                API、运维与业务操作步骤

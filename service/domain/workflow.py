@@ -1,5 +1,5 @@
 """Expose publication, integrity checking, and contextual reading-room actions."""
-from . import intake, locator, projection, semantics, verify
+from . import countersign, intake, locator, projection, semantics, verify
 
 
 def configure(db):
@@ -7,6 +7,7 @@ def configure(db):
     projection.setup(db)
     verify.setup(db)
     locator.setup(db)
+    countersign.setup(db)
 
 
 ACTIONS = {
@@ -36,6 +37,20 @@ ACTIONS = {
     'open-repair-case': verify.open_case,
     'resolve-repair-case': verify.finish_case,
     'track-recurring-findings': verify.recurring_issues,
+    'register-countersign-authorization': countersign.register_authorization,
+    'read-countersign-authorization': countersign.read_authorization,
+    'open-countersign-case': countersign.open_case,
+    'record-countersign-signature': countersign.record_signature,
+    'read-countersign-case': countersign.read_case,
+    'list-countersign-cases': countersign.list_cases,
 }
 
-REPLAY_ACTIONS = set()
+# Mutating actions accept Idempotency-Key replays; countersign signatures in
+# particular must collapse repeated paper slips from one request number.
+REPLAY_ACTIONS = {
+    'stage-covenant-postings', 'publish-lease-index', 'restore-publication',
+    'record-covenant-inquiry', 'review-reading-trace',
+    'open-repair-case', 'resolve-repair-case',
+    'register-countersign-authorization', 'open-countersign-case',
+    'record-countersign-signature',
+}

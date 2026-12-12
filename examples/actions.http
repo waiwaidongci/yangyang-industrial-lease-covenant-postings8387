@@ -185,3 +185,74 @@ Content-Type: application/json
 {
   "scope": "tern-mills"
 }
+
+###
+
+# 12. Expected HTTP 200 — register the monthly countersign authorization
+POST {{base}}/v1/actions/register-countersign-authorization
+Content-Type: application/json
+
+{
+  "authorization": "winter-month",
+  "roster": ["mia", "noah", "olga", "pim", "quinn", "rita"],
+  "groups": [
+    ["mia", "noah", "olga"],
+    ["noah", "olga", "pim"],
+    ["olga", "pim", "quinn"],
+    ["pim", "quinn", "rita"],
+    ["mia", "quinn", "rita"],
+    ["mia", "noah", "pim", "quinn"]
+  ],
+  "shifts": [
+    {"shift": "morning", "on_duty": ["mia", "noah", "olga", "pim"]},
+    {"shift": "night", "on_duty": ["olga", "pim", "quinn", "rita"]}
+  ]
+}
+
+###
+
+# 13. Expected HTTP 200 — open one countersign case on an original reply number
+POST {{base}}/v1/actions/open-countersign-case
+Content-Type: application/json
+
+{
+  "reply": "reply-77",
+  "report": 1,
+  "edition": "intake-one"
+}
+
+###
+
+# 14. Expected HTTP 200, then replayed:true when the same Idempotency-Key is resent
+POST {{base}}/v1/actions/record-countersign-signature
+Content-Type: application/json
+Idempotency-Key: paper-slip-noah-1
+
+{
+  "reply": "reply-77",
+  "desk": "resume",
+  "reviewer": "noah",
+  "report": 1
+}
+
+###
+
+# 15. Expected HTTP 200 — read the case, its report, signers and conclusion
+POST {{base}}/v1/actions/read-countersign-case
+Content-Type: application/json
+
+{
+  "reply": "reply-77"
+}
+
+###
+
+# 16. Expected HTTP 409 countersigns_unresolved while a case is open or archived
+POST {{base}}/v1/actions/restore-publication
+Content-Type: application/json
+
+{
+  "expected_generation": 2,
+  "generation": 1,
+  "reason": "restore the old edition after countersigns close"
+}

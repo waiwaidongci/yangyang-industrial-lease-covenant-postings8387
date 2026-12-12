@@ -103,12 +103,41 @@ def project(db, data):
     return {'generation': number, 'edition': edition, 'applied': changed, 'ignored': skipped}
 
 
+def origin_edition(db, generation_number):
+    """Follow restore links to the source edition published at a generation."""
+    return _origin_edition(db, generation_number)
+
+
+def _origin_edition(db, generation_number):
+    """Follow restore links to the source edition published at a generation."""
+    current = generation_number
+    while True:
+        commit = db.execute('SELECT edition, restored_from FROM import_commit WHERE generation=?',
+                            (current,)).fetchone()
+        if commit is None:
+            return None
+        if commit['edition'] is not None:
+            return commit['edition']
+        current = commit['restored_from']
+
+
+def _countersign_gate(db, generation_number):
+    if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='countersign_case'").fetchone():
+        return 0
+    from . import countersign
+    edition = _origin_edition(db, generation_number)
+    if edition is None:
+        return 0
+    return len(countersign.assert_edition_restorable(db, edition))
+
+
 def restore(db, data):
     previous = ensure_head(db, data)
     selected = generation(db, intake.integer(data.get('generation'), 'generation', 1))
     if selected >= previous:
         raise ServiceError(409, 'restore_target', 'Choose an earlier generation')
     reason = intake.text(data.get('reason'), 'reason')
+    countersign_cases = _countersign_gate(db, selected)
     number = append(db, None, previous, selected, reason)
     before = latest(db, previous, include_tombstones=True)
     historical = latest(db, selected)
@@ -122,7 +151,8 @@ def restore(db, data):
         origin = target['edition'] if target is not None else old['edition']
         write(db, number, entity, old['revision'], body, origin, target['evidence_revision'] if target is not None else None)
         count += 1
-    return {'generation': number, 'restored_from': selected, 'applied': count}
+    return {'generation': number, 'restored_from': selected, 'applied': count,
+            'countersign_cases_checked': countersign_cases}
 
 
 def omissions(db, data):
